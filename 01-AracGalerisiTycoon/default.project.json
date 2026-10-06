@@ -1,0 +1,20 @@
+{
+  "name": "DreamCarDealershipTycoon",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "TycoonShared": { "$path": "src/shared" }
+    },
+    "ServerScriptService": {
+      "TycoonServer": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "TycoonClient": { "$path": "src/client" }
+      }
+    },
+    "Players": {
+      "$properties": { "CharacterAutoLoads": true }
+    }
+  }
+}
