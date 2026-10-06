@@ -532,7 +532,12 @@ end
 function Blueprints.build(id: string, ctx, item)
 	local fn = builders[id]
 	if fn then
-		return fn(ctx, item)
+		local ok, result = pcall(fn, ctx, item)
+		if not ok then
+			warn("[Tycoon] Failed to build", id, result)
+			return nil
+		end
+		return result
 	end
 	warn("No blueprint for", id)
 	return nil

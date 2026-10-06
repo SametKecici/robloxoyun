@@ -25,6 +25,7 @@ RebirthEvent.Parent = remotes
 remotes.Parent = ReplicatedStorage
 
 local plots = World.build()
+print("[Tycoon] World built:", #plots, "plots")
 local states = {} -- [Player] = state
 
 local UPGRADERS = {}
@@ -647,3 +648,5 @@ MarketplaceService.ProcessReceipt = function(info)
 	end
 	return Enum.ProductPurchaseDecision.NotProcessedYet
 end
+
+print("[Tycoon] Server ready")
