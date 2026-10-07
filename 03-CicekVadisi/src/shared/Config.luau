@@ -202,6 +202,8 @@ Config.Products = {
 	{ key = "Weather", id = 0, icon = "🌈", kind = "weather", name = "Summon Rainbow", description = "Start a Rainbow weather event for the whole server!" },
 	{ key = "GrowAll", id = 0, icon = "🌱", kind = "growall", name = "Grow Everything", description = "Make every plant in your garden ready to harvest." },
 	{ key = "Coins", id = 0, icon = "💵", kind = "cash", amount = 25000, name = "Bag of Coins", description = "Get coins based on your garden." },
+	{ key = "CoinsBig", id = 0, icon = "💰", kind = "cash", amount = 250000, name = "Chest of Coins", description = "Get lots of coins right now." },
+	{ key = "CoinsHuge", id = 0, icon = "🏦", kind = "cash", amount = 3000000, name = "Vault of Coins", description = "Get a huge pile of coins." },
 }
 
 ---------------------------------------------------------------- sound

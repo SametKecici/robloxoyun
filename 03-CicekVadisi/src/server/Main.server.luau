@@ -193,6 +193,25 @@ local function fruitValue(st, fruit): number
 	return math.floor(seed.value * fruit.w * (if mut then mut.mult else 1) * sellMultiplier(st))
 end
 
+-- Not enough coins: offer a coin pack for Robux right away (or open the shop).
+local function notEnoughCoins(player, detail)
+	notify(player, "error", "Not enough coins!", detail)
+	local st = player and states[player]
+	if st and os.clock() - (st.lastOffer or 0) < 8 then
+		return
+	end
+	if st then
+		st.lastOffer = os.clock()
+	end
+	for _, product in Config.Products do
+		if product.kind == "cash" and product.id > 0 then
+			MarketplaceService:PromptProductPurchase(player, product.id)
+			return
+		end
+	end
+	OpenPanelEvent:FireClient(player, "shop")
+end
+
 local function addCash(player, amount)
 	local st = states[player]
 	if st then
@@ -823,7 +842,7 @@ local function hatch(player, eggId)
 		return
 	end
 	if st.cash < egg.price then
-		notify(player, "error", "Not enough coins!", egg.name)
+		notEnoughCoins(player, egg.name)
 		return
 	end
 	st.lastHatch = os.clock()
@@ -1100,7 +1119,7 @@ function actions.buySeed(player, st, id)
 		return
 	end
 	if st.cash < seed.price then
-		notify(player, "error", "Not enough coins!", seed.name)
+		notEnoughCoins(player, seed.name)
 		return
 	end
 	st.cash -= seed.price
@@ -1126,7 +1145,7 @@ function actions.bed(player, st)
 		return
 	end
 	if st.cash < price then
-		notify(player, "error", "Not enough coins!")
+		notEnoughCoins(player)
 		return
 	end
 	st.cash -= price
@@ -1143,7 +1162,7 @@ function actions.backpack(player, st)
 		return
 	end
 	if st.cash < price then
-		notify(player, "error", "Not enough coins!")
+		notEnoughCoins(player)
 		return
 	end
 	st.cash -= price
