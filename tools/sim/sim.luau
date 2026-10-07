@@ -297,6 +297,8 @@ customMethods.Clone = function(p)
 	return wrap(c)
 end
 customMethods.TakeDamage = function() end
+customMethods.GetScale = function() return 1 end
+customMethods.GetBoundingBox = function(p) return roblox.CFrame.new(), roblox.Vector3.new(4, 4, 4) end
 for _, n in { "FillBall", "FillBlock", "FillCylinder", "FillWedge", "SetMaterialColor", "PlayLocalSound", "SetCoreGuiEnabled" } do
 	customMethods[n] = function() end
 end
@@ -382,7 +384,8 @@ fakeService("DataStoreService", {
 		error("DataStore is not available in the simulator")
 	end,
 })
-fakeService("AssetService", { LoadAssetAsync = function() error("no assets") end })
+fakeService("AssetService", { LoadAssetAsync = function() error("no assets") end, SearchAudioAsync = function() error("no audio") end })
+fakeService("InsertService", { GetFreeModelsAsync = function() error("no store") end })
 local Market = fakeService("MarketplaceService", {
 	PromptGamePassPurchaseFinished = Signal("p"),
 	UserOwnsGamePassAsync = function()
