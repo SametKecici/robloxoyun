@@ -356,7 +356,7 @@ local function buildPlot(index: number, cf: CFrame, folder)
 	model.Parent = folder
 	local ctx = { cf = cf, folder = model }
 	-- grass pad and fence
-	P(ctx, Vector3.new(90, 1, 90), Vector3.new(0, -0.42, 0), rgb(110, 175, 75), M.Grass)
+	P(ctx, Vector3.new(92, 4, 92), Vector3.new(0, -1.92, 0), rgb(110, 175, 75), M.Grass)
 	local fenceColor = rgb(235, 225, 205)
 	local function fenceLine(a: Vector3, b: Vector3)
 		local dir = b - a
@@ -394,8 +394,8 @@ local function buildPlot(index: number, cf: CFrame, folder)
 		local m = Instance.new("Model")
 		local s = { cf = c, folder = m }
 		P(s, Vector3.new(12, 8, 10), Vector3.new(0, 4, 0), rgb(170, 110, 70), M.WoodPlanks)
-		P(s, Vector3.new(13, 1, 11.5), CFrame.new(0, 9.3, -2.6) * CFrame.Angles(math.rad(30), 0, 0), rgb(160, 60, 50), M.Slate)
-		P(s, Vector3.new(13, 1, 11.5), CFrame.new(0, 9.3, 2.6) * CFrame.Angles(math.rad(-30), 0, 0), rgb(160, 60, 50), M.Slate)
+		P(s, Vector3.new(13, 1, 6.4), CFrame.new(0, 9.6, -2.6) * CFrame.Angles(math.rad(-30), 0, 0), rgb(160, 60, 50), M.Slate)
+		P(s, Vector3.new(13, 1, 6.4), CFrame.new(0, 9.6, 2.6) * CFrame.Angles(math.rad(30), 0, 0), rgb(160, 60, 50), M.Slate)
 		P(s, Vector3.new(3.5, 6, 0.3), Vector3.new(0, 3, -5.1), rgb(110, 70, 45), M.Wood)
 		m.Parent = parent
 		return m
@@ -405,11 +405,11 @@ local function buildPlot(index: number, cf: CFrame, folder)
 	local beds = {}
 	for i, pos in World.BED_POSITIONS do
 		local bctx = { cf = cf * CFrame.new(pos), folder = model }
-		for _, side in { { Vector3.new(0, 0.5, -BED_SIZE / 2), Vector3.new(BED_SIZE + 1, 1, 1) }, { Vector3.new(0, 0.5, BED_SIZE / 2), Vector3.new(BED_SIZE + 1, 1, 1) },
-			{ Vector3.new(-BED_SIZE / 2, 0.5, 0), Vector3.new(1, 1, BED_SIZE) }, { Vector3.new(BED_SIZE / 2, 0.5, 0), Vector3.new(1, 1, BED_SIZE) } } do
+		for _, side in { { Vector3.new(0, 0.8, -BED_SIZE / 2), Vector3.new(BED_SIZE + 1, 1.6, 1) }, { Vector3.new(0, 0.8, BED_SIZE / 2), Vector3.new(BED_SIZE + 1, 1.6, 1) },
+			{ Vector3.new(-BED_SIZE / 2, 0.8, 0), Vector3.new(1, 1.6, BED_SIZE) }, { Vector3.new(BED_SIZE / 2, 0.8, 0), Vector3.new(1, 1.6, BED_SIZE) } } do
 			P(bctx, side[2], side[1], rgb(140, 100, 60), M.WoodPlanks)
 		end
-		local soil = P(bctx, Vector3.new(BED_SIZE - 0.5, 0.8, BED_SIZE - 0.5), Vector3.new(0, 0.3, 0), rgb(95, 65, 45), M.Ground)
+		local soil = P(bctx, Vector3.new(BED_SIZE - 0.5, 1.3, BED_SIZE - 0.5), Vector3.new(0, 0.6, 0), rgb(95, 65, 45), M.Ground)
 		soil.Name = "Soil" .. i
 		local hit = P(bctx, Vector3.new(BED_SIZE, 8, BED_SIZE), Vector3.new(0, 4, 0), rgb(255, 255, 255), M.SmoothPlastic, { Transparency = 1, CanCollide = false })
 		hit.Name = "Bed" .. i
@@ -457,8 +457,9 @@ function World.build()
 	end
 	terrainBase()
 	for _, cf in plotFrames do
-		terrain:FillBlock(cf * CFrame.new(0, -3.1, 0), Vector3.new(96, 6, 96), M.Grass)
-		terrain:FillBlock(cf * CFrame.new(0, 3, 0), Vector3.new(94, 6, 94), M.Air)
+		-- no terrain grass under the garden: its grass blades poke through parts and hide the beds
+		terrain:FillBlock(cf * CFrame.new(0, 2, 0), Vector3.new(100, 12, 100), M.Air)
+		terrain:FillBlock(cf * CFrame.new(0, -6, 0), Vector3.new(96, 8, 96), M.Ground)
 	end
 	roads()
 	for _, a in { 0, 120, 240 } do

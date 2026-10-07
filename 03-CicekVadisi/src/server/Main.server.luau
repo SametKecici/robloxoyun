@@ -350,7 +350,7 @@ end
 ---------------------------------------------------------------- garden visuals
 
 local function bedTopCFrame(plot, i): CFrame
-	return plot.cf * CFrame.new(World.BED_POSITIONS[i] + Vector3.new(0, 0.7, 0))
+	return plot.cf * CFrame.new(World.BED_POSITIONS[i] + Vector3.new(0, 1.25, 0))
 end
 
 local function updateBed(plot, i)

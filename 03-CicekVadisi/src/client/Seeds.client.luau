@@ -66,7 +66,7 @@ for i, seed in Config.Seeds do
 	make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6) }, info)
 	Kit.number({ Size = UDim2.fromOffset(70, 18), Text = "⏱ " .. (if seed.grow >= 60 then (seed.grow // 60) .. "m" else seed.grow .. "s"), TextColor3 = T.muted, TextXAlignment = Enum.TextXAlignment.Left }, info)
 	if seed.regrow then
-		Kit.label({ Size = UDim2.fromOffset(90, 18), Text = "Regrows", TextColor3 = T.lava, TextXAlignment = Enum.TextXAlignment.Left }, info)
+		Kit.label({ Size = UDim2.fromOffset(24, 18), Text = "♻️", AutoLocalize = false, Stroke = false }, info)
 	end
 	local price = Kit.number({ Size = UDim2.fromOffset(110, 20), Position = UDim2.new(0, 72, 1, -24), Text = Format.money(seed.price), TextColor3 = T.gold, TextXAlignment = Enum.TextXAlignment.Left }, f)
 	local stock = Kit.number({ Size = UDim2.fromOffset(60, 20), Position = UDim2.new(1, -74, 0, 8), Text = "x0", TextXAlignment = Enum.TextXAlignment.Right }, f)

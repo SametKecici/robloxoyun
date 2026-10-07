@@ -45,7 +45,7 @@ local function pill(icon, color, width)
 	local value = Kit.number({ Size = UDim2.new(1, -70, 0, 38), Position = UDim2.fromOffset(60, 9), Text = "0", TextColor3 = color, TextXAlignment = Enum.TextXAlignment.Left }, f)
 	return value, f
 end
-local coinLabel = pill("🪙", T.gold, 250)
+local coinLabel = pill("💰", T.gold, 250)
 local bagLabel, bagPill = pill("🎒", T.lava, 190)
 local bagValue = Kit.number({ Size = UDim2.fromOffset(190, 22), Position = UDim2.fromOffset(0, 60), Text = "", TextColor3 = T.muted }, bagPill)
 
