@@ -1,0 +1,20 @@
+{
+  "name": "VolcanoMineTycoon",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "VolcanoShared": { "$path": "src/shared" }
+    },
+    "ServerScriptService": {
+      "VolcanoServer": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "VolcanoClient": { "$path": "src/client" }
+      }
+    },
+    "LocalizationService": {
+      "VolcanoTurkish": { "$path": "src/loc/Turkish.csv" }
+    }
+  }
+}
