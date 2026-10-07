@@ -130,7 +130,7 @@ task.spawn(function()
 	local pending = #Config.Seeds
 	for _, seed in Config.Seeds do
 		task.spawn(function()
-			local t = Library.model("Plant_" .. seed.id, seed.search, { height = seed.height, maxWidth = 9, maxParts = 250 })
+			local t = Library.model("Plant_" .. seed.id, seed.search, { height = seed.height, maxWidth = 9, maxParts = 3000 })
 			templates[seed.id] = t or fallbackPlant(seed)
 			pending -= 1
 		end)

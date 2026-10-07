@@ -137,7 +137,7 @@ function Library.model(key: string, searches: { string }, opts)
 			local model = loadModel(id)
 			if model then
 				local parts = countParts(model)
-				if parts >= 1 and parts <= (opts.maxParts or 400) and normalize(model, opts.height or 5, opts.maxWidth) then
+				if parts >= 1 and parts <= (opts.maxParts or 3000) and normalize(model, opts.height or 5, opts.maxWidth) then
 					if not opts.collide then
 						for _, d in model:GetDescendants() do
 							if d:IsA("BasePart") then

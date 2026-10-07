@@ -40,13 +40,14 @@ local function search(words)
 		end)
 	end
 	if not ok or type(pages) ~= "table" or not pages[1] then
-		warn("[Installer] search failed for", words, pages)
+		warn("[Installer] SEARCH FAILED for", words, pages)
 		return {}
 	end
 	local ids = {}
 	for _, r in pages[1].Results or {} do
 		table.insert(ids, r.AssetId)
 	end
+	print("[Installer] search", words, "->", #ids, "results")
 	return ids
 end
 
@@ -55,6 +56,7 @@ local function insert(id)
 		return game:GetObjects("rbxassetid://" .. id)
 	end)
 	if not ok or not objects or not objects[1] then
+		warn("[Installer]   could not insert", id, objects)
 		return nil
 	end
 	local model = Instance.new("Model")
@@ -72,7 +74,8 @@ local function insert(id)
 			parts += 1
 		end
 	end
-	if parts == 0 or parts > 400 then
+	if parts == 0 or parts > 3000 then
+		warn("[Installer]   skipped", id, "parts:", parts)
 		model:Destroy()
 		return nil
 	end
@@ -97,7 +100,7 @@ return function()
 			local model
 			for _, words in searches do
 				for i, id in search(words) do
-					if i > 6 then
+					if i > 10 then
 						break
 					end
 					model = insert(id)
