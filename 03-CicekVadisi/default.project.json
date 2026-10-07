@@ -3,18 +3,31 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "BloomShared": { "$path": "src/shared" }
+      "BloomShared": {
+        "$path": "src/shared"
+      }
     },
     "ServerScriptService": {
-      "BloomServer": { "$path": "src/server" }
+      "BloomServer": {
+        "$path": "src/server"
+      }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
-        "BloomClient": { "$path": "src/client" }
+        "BloomClient": {
+          "$path": "src/client"
+        }
       }
     },
     "LocalizationService": {
-      "BloomTurkish": { "$path": "src/loc/Turkish.csv" }
+      "BloomTurkish": {
+        "$path": "src/loc/Turkish.csv"
+      }
+    },
+    "ServerStorage": {
+      "LibraryInstaller": {
+        "$path": "src/storage/LibraryInstaller.luau"
+      }
     }
   }
 }

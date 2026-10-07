@@ -114,7 +114,22 @@ function Library.model(key: string, searches: { string }, opts)
 	end
 	loading[key] = true
 	local result = nil
-	for _, words in searches do
+	-- 1) models installed in Studio with ServerStorage.LibraryInstaller
+	local installed = game:GetService("ServerStorage"):FindFirstChild("BloomLibrary")
+	local saved = installed and installed:FindFirstChild(key)
+	if saved then
+		local model = saved:Clone()
+		if not model:IsA("Model") then
+			local wrapper = Instance.new("Model")
+			model.Parent = wrapper
+			model = wrapper
+		end
+		if normalize(model, opts.height or 5, opts.maxWidth) then
+			result = model
+		end
+	end
+	-- 2) search the Creator Store while the game runs
+	for _, words in (if result then {} else searches) do
 		for i, id in searchModels(words) do
 			if i > 6 then
 				break
@@ -147,7 +162,7 @@ function Library.model(key: string, searches: { string }, opts)
 	if result then
 		print("[Library] loaded", key)
 	else
-		warn("[Library] no model for", key, "- using the built-in version. Enable 'Allow Loading Third Party Assets'.")
+		warn("[Library] no model for", key, "- using the built-in version. Run require(game.ServerStorage.LibraryInstaller)() in the Command Bar.")
 	end
 	return result
 end
