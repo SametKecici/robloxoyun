@@ -199,7 +199,7 @@ function Blueprints.buildBase(ctx)
 	-- concrete yard under the factory lanes
 	part(ctx, Vector3.new(98, 0.1, 46), Vector3.new(0, 0.05, -24), rgb(120, 120, 125), M.Concrete)
 	-- factory wall
-	part(ctx, Vector3.new(1, 16, 48), Vector3.new(-49.5, 8, -24), rgb(90, 95, 110), M.CorrugatedSteel)
+	part(ctx, Vector3.new(1, 16, 48), Vector3.new(-49.5, 8, -24), rgb(90, 95, 110), M.CorrodedMetal)
 	sign(part(ctx, Vector3.new(0.2, 4, 24), Vector3.new(-48.9, 13, -24), C.dark), Enum.NormalId.Front, "FACTORY", C.gold)
 
 	-- Grandpa's garage (starting building)
