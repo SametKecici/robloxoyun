@@ -20,14 +20,16 @@ sim.ext(sim.unwrap(player)).fields.Character = charP
 sim.Players.PlayerAdded:Fire(player)
 sim.step(2)
 local client = game:GetService("StarterPlayer").StarterPlayerScripts.VolcanoClient
-for _, name in { "HUD", "Pets", "Guide" } do sim.runScript(client[name], true) end
+for _, name in { "HUD", "Pets", "Guide", "Build", "Music" } do sim.runScript(client[name], true) end
 sim.step(2)
 local function attr(k) return player:GetAttribute(k) end
 print("cash", attr("Cash"), "quest", attr("QuestTitle"), "intro", attr("IntroSeen"))
 local plot = sim.wrap(game:GetService("Workspace").Plots.Plot1)
 local function touch(part) part.Touched:Fire(sim.wrap(root)) end
 local function buyAll()
-	for _, b in plot.Buttons:GetChildren() do touch(b.Pad); sim.step(0.4) end
+	for id in string.gmatch(player:GetAttribute("Unlocked") or "", "[^,]+") do
+		sim.wrap(game:GetService("ReplicatedStorage")).VolcanoRemotes.Request:FireServer("buy", id); sim.step(0.4)
+	end
 end
 local remote = sim.wrap(game:GetService("ReplicatedStorage")).VolcanoRemotes
 remote.Request:FireServer("introDone")

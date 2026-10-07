@@ -54,6 +54,30 @@ if Workspace.CurrentCamera then
 	Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
 end
 
+---------------------------------------------------------------- sound effects
+
+local SoundService = game:GetService("SoundService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage:WaitForChild("VolcanoShared"):WaitForChild("Config"))
+local sfxCache = {}
+
+function Kit.sfx(name: string, pitch: number?, volume: number?)
+	local id = Config.Sounds[name]
+	if not id or Kit.muted then
+		return
+	end
+	local s = sfxCache[name]
+	if not s then
+		s = Instance.new("Sound")
+		s.SoundId = id
+		s.Volume = volume or 0.5
+		s.Parent = SoundService
+		sfxCache[name] = s
+	end
+	s.PlaybackSpeed = pitch or 1
+	SoundService:PlayLocalSound(s)
+end
+
 function Kit.make(className: string, props, parent: Instance?)
 	local inst = Instance.new(className)
 	for k, v in props do
@@ -136,6 +160,9 @@ function Kit.button(text: string, color: Color3, parent, size: UDim2?)
 	make("UIStroke", { Thickness = 1.5 }, b)
 	b.MouseButton1Down:Connect(function()
 		b.Position = UDim2.fromOffset(0, 3)
+	end)
+	b.Activated:Connect(function()
+		Kit.sfx("Click", 1.1, 0.4)
 	end)
 	b.MouseButton1Up:Connect(function()
 		b.Position = UDim2.fromOffset(0, 0)
@@ -259,13 +286,17 @@ end
 ---------------------------------------------------------------- toasts
 
 local toastList = make("Frame", {
-	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, -16, 0, 120),
-	Size = UDim2.fromOffset(330, 500),
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 1, -24),
+	Size = UDim2.fromOffset(360, 300),
 	BackgroundTransparency = 1,
 	ZIndex = 30,
 }, gui)
-make("UIListLayout", { Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Right }, toastList)
+make("UIListLayout", {
+	Padding = UDim.new(0, 8),
+	HorizontalAlignment = Enum.HorizontalAlignment.Center,
+	VerticalAlignment = Enum.VerticalAlignment.Bottom,
+}, toastList)
 
 local KIND = {
 	success = { T.green, "✅" },
@@ -278,6 +309,15 @@ local KIND = {
 
 function Kit.toast(kind: string, title: string, detail: string?)
 	local style = KIND[kind] or KIND.info
+	if kind == "error" then
+		Kit.sfx("Error", 0.6)
+	elseif kind == "quest" then
+		Kit.sfx("Quest", 1.4)
+	elseif kind == "build" or kind == "success" then
+		Kit.sfx("Buy", 1.2)
+	elseif kind == "eruption" then
+		Kit.sfx("Eruption", 0.6, 0.8)
+	end
 	local card = make("Frame", {
 		Size = UDim2.fromOffset(330, if detail then 72 else 50),
 		BackgroundColor3 = T.panel,

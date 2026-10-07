@@ -2,7 +2,7 @@
 -- Plot layout (+Z faces the volcano):
 --   z -45..-10 : two conveyors (A z=-36, B z=-18) flowing +X into the furnace at x=35
 --   z  -8..30  : camp, decorations, lava rocks (left side)
---   z  36..44  : build buttons; vault + collect pad at x=45
+--   z  36..44  : open yard; vault + collect pad at x=45 (buildings are bought from the UI)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("VolcanoShared"):WaitForChild("Config"))
 
@@ -226,12 +226,16 @@ function Blueprints.makeRock(ctx, pos: Vector3)
 	model.Parent = ctx.folder
 	local sub = { cf = ctx.cf, folder = model, depth = ctx.depth }
 	local yaw = math.random() * math.pi * 2
-	local main = part(sub, Vector3.new(5, 4, 5), CFrame.new(pos + Vector3.new(0, 2, 0)) * CFrame.Angles(0.2, yaw, 0.15), C.rock, M.Slate)
+	local main = part(sub, Vector3.new(5.6, 5.6, 5.6), CFrame.new(pos + Vector3.new(0, 2, 0)), C.rock, M.Slate)
+	main.Shape = Enum.PartType.Ball
 	main.Name = "Rock"
-	local top = part(sub, Vector3.new(3.4, 2.6, 3.4), CFrame.new(pos + Vector3.new(0.4, 4.2, -0.3)) * CFrame.Angles(0.3, yaw + 0.8, 0.2), C.rock, M.Slate)
+	local top = part(sub, Vector3.new(3.8, 3.8, 3.8), CFrame.new(pos + Vector3.new(math.cos(yaw) * 1.4, 4, math.sin(yaw) * 1.4)), C.rock, M.Slate)
+	top.Shape = Enum.PartType.Ball
+	local side = part(sub, Vector3.new(2.6, 2.6, 2.6), CFrame.new(pos + Vector3.new(-math.cos(yaw) * 2.8, 1, -math.sin(yaw) * 2.8)), C.rock, M.Slate)
+	side.Shape = Enum.PartType.Ball
 	local veins = {
-		accent(sub, Vector3.new(5.1, 0.3, 0.6), CFrame.new(pos + Vector3.new(0, 2.4, 0)) * CFrame.Angles(0.2, yaw, 0.6)),
-		accent(sub, Vector3.new(0.6, 2.7, 3.5), CFrame.new(pos + Vector3.new(0.4, 4.2, -0.3)) * CFrame.Angles(0.3, yaw + 0.8, 0.2)),
+		accent(sub, Vector3.new(5.7, 0.35, 0.5), CFrame.new(pos + Vector3.new(0, 2.4, 0)) * CFrame.Angles(0.3, yaw, 0.5)),
+		accent(sub, Vector3.new(0.5, 0.35, 5.7), CFrame.new(pos + Vector3.new(0, 2.8, 0)) * CFrame.Angles(0.4, yaw + 1, -0.3)),
 	}
 	local click = Instance.new("ClickDetector")
 	click.MaxActivationDistance = 16
@@ -256,7 +260,7 @@ function Blueprints.makeRock(ctx, pos: Vector3)
 
 	return {
 		model = model,
-		parts = { main, top, veins[1], veins[2] },
+		parts = { main, top, side, veins[1], veins[2] },
 		clicks = { click, click2 },
 		bar = bb,
 		fill = fill,

@@ -9,10 +9,13 @@ Volkanın çevresine maden kur, patlamalardan sağ çık, ateş hayvanları çı
 ## Oynanış
 | Sistem | Ne yapar |
 |---|---|
-| 🎬 Giriş sinematiği | İlk girişte kamera volkanı gezer ve hikâyeyi anlatır (atlanabilir). |
+| 🗺️ Harita | Terrain ile yapılmış ada: gerçek volkan konisi ve parlayan krater, okyanus ve plajlar, tepeler, 3 lav nehri ve lav gölü (fışkıran gayzerlerle), meşaleli yollar, yanık ağaçlar, palmiyeler, kristal kümeleri ve antik harabeler. |
+| 🎬 Giriş sinematiği | İlk girişte kamera volkanı gezer ve hikâyeyi anlatır (atlanabilir). Bu sırada bütün arayüz gizlenir. |
+| 🏗️ İnşa menüsü | Sağ tarafta. O an alınabilen binalar kartlar halinde listelenir; görevdeki bina parlar ve bir el işareti onu gösterir. |
+| 🔊 Ses | Tıklama, satın alma, görev, hata, patlama ve kazı sesleri var. Sağ üstteki düğmeyle tüm sesler kapatılabilir. |
 | ➡️ Yön oku | Parlayan bir iz, hedefin üstünde zıplayan bir ok, metre cinsinden mesafe ve ekran kenarında bir yön oku. Oyuncuya her an nereye gideceğini gösterir. |
 | 📜 Görevler | 10 adımlık eğitim görevi, ardından sonsuz tekrarlanan ve zorlaşan görevler. Hepsi para veya mücevher ödüllü. |
-| 🏗️ 20 bina | 2 konveyör, 8 matkap, 4 geliştirici (Kırıcı, Eritici, Kristalleştirici, Ejderha Dökümhanesi), 6 dekor. Her butonun üstünde ne işe yaradığı yazıyor. |
+| 🏗️ 20 bina | 2 konveyör, 8 matkap, 4 geliştirici (Kırıcı, Eritici, Kristalleştirici, Ejderha Dökümhanesi), 6 dekor. Her kartta ne işe yaradığı yazıyor. |
 | ⛏️ Kazı | Arsadaki lav kayalarına tıklanır; para ve mücevher düşer. Merkezdeki Demirci'den 6 seviye kazma alınır. |
 | 🌋 Patlama | 5 dakikada bir volkan patlar: üretim iki katına çıkar, lav bombaları düşer, magma çekirdekleri toplanır. Ekranda geri sayım görünür. |
 | 🐾 Evcil hayvanlar | 3 yumurta ve 12 hayvan (Sıradan'dan Mitik'e). Yumurta açılma animasyonu var, hayvanlar oyuncuyu takip eder ve para bonusu verir. |
@@ -26,6 +29,12 @@ Volkanın çevresine maden kur, patlamalardan sağ çık, ateş hayvanları çı
 Creator Dashboard → oyunun → Monetization bölümünden ürünleri oluştur. Sonra ID'leri `src/shared/Config.luau` dosyasındaki `id = 0` yerlerine yaz (Studio'da: `ReplicatedStorage > VolcanoShared > Config`).
 - **Game Pass:** 2x Cash, Auto Collect, Lava Shield, Lucky Hatch, +2 Pet Slots, VIP Miner
 - **Developer Product:** 3 mücevher paketi, Cash Crate, **Summon Eruption** (tüm sunucuda patlama başlatır)
+
+## 🎵 Müzik
+Müzik için Roblox'un ücretsiz lisanslı parçaları kullanılabilir:
+1. Studio'da Araç Kutusu → Creator Store → **Audio** sekmesini aç ve örneğin "epic adventure", "volcano" gibi kelimelerle ara.
+2. Beğendiğin parçaya sağ tıkla → **Copy Asset ID**.
+3. ID'yi `Config.Music` listesine (normal müzik) ya da `Config.EruptionMusic`'e (patlama müziği) yaz.
 
 ## 🧱 Kütüphane (Creator Store) modelleri
 1. Studio → **Game Settings → Security → Allow Loading Third Party Assets**'i aç.

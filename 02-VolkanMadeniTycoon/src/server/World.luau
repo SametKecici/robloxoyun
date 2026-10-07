@@ -5,6 +5,7 @@ local AssetService = game:GetService("AssetService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("VolcanoShared"):WaitForChild("Config"))
 local Blueprints = require(script.Parent.Blueprints)
+local Landscape = require(script.Parent.Landscape)
 
 local World = {}
 
@@ -53,58 +54,8 @@ local function setupLighting()
 	cc.Parent = Lighting
 end
 
-local function buildVolcano(ctx)
-	local layers = 10
-	for i = 0, layers - 1 do
-		local d = 150 - i * 13
-		local shade = 45 + i * 3
-		Blueprints.cylinder(ctx, d, 11, Vector3.new(0, i * 11 + 5.5, 0), rgb(shade, shade - 8, shade - 10), M.Basalt)
-	end
-	local topY = layers * 11
-	local crater = Blueprints.cylinder(ctx, 26, 1, Vector3.new(0, topY + 0.2, 0), rgb(255, 110, 30), M.Neon)
-	crater.Name = "Crater"
-	Blueprints.light(crater, rgb(255, 110, 30), 60, 5)
-	local fireEmitter = Instance.new("ParticleEmitter")
-	fireEmitter.Name = "Lava"
-	fireEmitter.Color = ColorSequence.new(rgb(255, 220, 80), rgb(255, 60, 20))
-	fireEmitter.LightEmission = 1
-	fireEmitter.Size = NumberSequence.new(3, 0.5)
-	fireEmitter.Lifetime = NumberRange.new(1.5, 2.5)
-	fireEmitter.Speed = NumberRange.new(20, 30)
-	fireEmitter.SpreadAngle = Vector2.new(20, 20)
-	fireEmitter.Acceleration = Vector3.new(0, -25, 0)
-	fireEmitter.Rate = 8
-	fireEmitter.EmissionDirection = Enum.NormalId.Right -- cylinder is rotated: +X local points up
-	fireEmitter.Parent = crater
-	local smoke = Blueprints.smoke(crater, 6)
-	smoke.EmissionDirection = Enum.NormalId.Right
-	smoke.Size = NumberSequence.new(8, 20)
-	smoke.Speed = NumberRange.new(10, 14)
-	smoke.Lifetime = NumberRange.new(6, 9)
-	-- lava rivers down the slopes
-	for angle = 20, 340, 80 do
-		local bottom = polar(angle, 76, 0)
-		local top = polar(angle, 12, topY)
-		local mid = (bottom + top) / 2
-		local len = (top - bottom).Magnitude
-		local flow = P(ctx, Vector3.new(4, 1, len), CFrame.lookAt(mid, top) * CFrame.new(0, 0.8, 0), rgb(255, 100, 25), M.Neon, { CanCollide = false })
-		Blueprints.light(flow, rgb(255, 100, 25), 24, 1)
-	end
-	return { crater = crater, lava = fireEmitter, smoke = smoke, top = topY }
-end
-
-local function ringPath(ctx, radius: number, width: number)
-	local segments = 36
-	for i = 0, segments - 1 do
-		local a = i / segments * 360
-		local p = polar(a, radius, 0.03)
-		local len = 2 * math.pi * radius / segments + 0.6
-		P(ctx, Vector3.new(len, 0.1, width), CFrame.lookAt(p, Vector3.new(0, 0.03, 0)), rgb(85, 80, 78), M.Cobblestone)
-	end
-end
-
 local function eggAltar(ctx, angle: number)
-	local cf = facingVolcano(angle, 102) * CFrame.Angles(0, math.pi, 0) -- faces away from the volcano
+	local cf = facingVolcano(angle, Config.HubRadius) * CFrame.Angles(0, math.pi, 0) -- faces away from the volcano
 	local sub = { cf = cf, folder = ctx.folder }
 	Blueprints.cylinder(sub, 30, 1, Vector3.new(0, 0.5, 0), rgb(60, 50, 55), M.Marble)
 	Blueprints.cylinder(sub, 30.6, 0.3, Vector3.new(0, 0.2, 0), rgb(200, 90, 255), M.Neon)
@@ -141,7 +92,7 @@ local function eggAltar(ctx, angle: number)
 end
 
 local function portal(ctx, angle: number)
-	local cf = facingVolcano(angle, 102) * CFrame.Angles(0, math.pi, 0)
+	local cf = facingVolcano(angle, Config.HubRadius) * CFrame.Angles(0, math.pi, 0)
 	local sub = { cf = cf, folder = ctx.folder }
 	Blueprints.cylinder(sub, 22, 1, Vector3.new(0, 0.5, 0), rgb(40, 30, 45), M.Slate)
 	local pieces = 20
@@ -177,7 +128,7 @@ local function portal(ctx, angle: number)
 end
 
 local function blacksmith(ctx, angle: number)
-	local cf = facingVolcano(angle, 102) * CFrame.Angles(0, math.pi, 0)
+	local cf = facingVolcano(angle, Config.HubRadius) * CFrame.Angles(0, math.pi, 0)
 	local sub = { cf = cf, folder = ctx.folder }
 	P(sub, Vector3.new(20, 1, 14), Vector3.new(0, 0.5, 0), rgb(70, 60, 55), M.Cobblestone)
 	for _, x in { -9, 9 } do
@@ -246,20 +197,16 @@ function World.build()
 	local map = Instance.new("Folder")
 	map.Name = "Island"
 	map.Parent = workspace
-	local ctx = { cf = CFrame.new(), folder = map }
-
-	Blueprints.cylinder(ctx, 640, 2, Vector3.new(0, -1.5, 0), rgb(50, 42, 40), M.Basalt)
-	ringPath(ctx, 102, 12)
-	for _, a in { 90, 210, 330 } do
-		local pool = Blueprints.cylinder(ctx, 26, 0.3, polar(a, 145, -0.35), rgb(255, 100, 25), M.Neon)
-		Blueprints.light(pool, rgb(255, 100, 25), 30, 2)
+	local frames = {}
+	for index = 1, 6 do
+		frames[index] = facingVolcano((index - 1) * 60, Config.PlotRadius)
 	end
-	local volcano = buildVolcano(ctx)
+	local volcano = Landscape.build(map, frames)
 
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Anchored = true
 	spawn.Size = Vector3.new(10, 1, 10)
-	spawn.CFrame = CFrame.new(polar(0, 102, 0.5))
+	spawn.CFrame = CFrame.new(polar(0, Config.HubRadius, 0.3))
 	spawn.Material = M.Neon
 	spawn.Color = rgb(255, 150, 40)
 	spawn.Neutral = true
@@ -288,8 +235,7 @@ function World.build()
 	plotsFolder.Parent = workspace
 	local plots = {}
 	for index = 1, 6 do
-		local angle = (index - 1) * 60
-		local cf = facingVolcano(angle, Config.PlotRadius)
+		local cf = frames[index]
 		local model = Instance.new("Model")
 		model.Name = "Plot" .. index
 		model.Parent = plotsFolder

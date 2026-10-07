@@ -24,7 +24,9 @@ Config.BeltSpeed = 9
 Config.BeltStartX = -44
 Config.FurnaceX = 35
 Config.MaxOresPerPlot = 70
-Config.PlotRadius = 170 -- distance from the volcano to each plot centre
+Config.PlotRadius = 235 -- distance from the volcano to each plot centre
+Config.HubRadius = 140 -- ring road with the Egg Altar, Portal and Blacksmith
+Config.VolcanoHeight = 150
 Config.OfflineMaxHours = 8
 Config.OfflineRate = 0.25 -- 25% of normal income while offline
 
@@ -210,7 +212,7 @@ Config.DailyRewards = {
 -- target tells the guide arrow where to point.
 Config.TutorialQuests = {
 	{ type = "buy", item = "beltA", goal = 1, target = "button", title = "Build the Lava Conveyor",
-		text = "Walk onto the glowing button to build it.", cash = 20 },
+		text = "Open the Build menu on the right and press Buy.", cash = 20 },
 	{ type = "buy", item = "vent", goal = 1, target = "button", title = "Build a Magma Vent",
 		text = "Vents drop ore onto your conveyor.", cash = 30 },
 	{ type = "collect", goal = 1, target = "pad", title = "Collect your cash",
@@ -222,7 +224,7 @@ Config.TutorialQuests = {
 	{ type = "buy", item = "crusher", goal = 1, target = "button", title = "Build the Rock Crusher",
 		text = "Upgraders make every ore worth more.", cash = 300 },
 	{ type = "owned", goal = 8, target = "button", title = "Grow your mine",
-		text = "Keep building. Every building unlocks the next one.", gems = 25 },
+		text = "Keep buying from the Build menu. Every building unlocks the next one.", gems = 25 },
 	{ type = "cores", goal = 3, target = "volcano", title = "Survive an eruption",
 		text = "When the volcano erupts, grab the glowing magma cores. Avoid falling lava!", gems = 40 },
 	{ type = "owned", goal = 20, target = "button", title = "Finish your mine",
@@ -258,15 +260,39 @@ Config.Products = {
 	{ key = "Eruption", id = 0, icon = "🌋", kind = "eruption", name = "Summon Eruption", description = "Make the volcano erupt right now for the whole server!" },
 }
 
+---------------------------------------------------------------- sound
+-- Sound effects use sounds that ship with every Roblox client.
+-- MUSIC: open Toolbox > Creator Store > Audio, search e.g. "epic adventure",
+-- right click a track > Copy Asset ID and paste it below (0 = skipped).
+Config.Sounds = {
+	Click = "rbxasset://sounds/clickfast.wav",
+	Buy = "rbxasset://sounds/electronicpingshort.wav",
+	Cash = "rbxasset://sounds/electronicpingshort.wav",
+	Quest = "rbxasset://sounds/electronicpingshort.wav",
+	Error = "rbxasset://sounds/clickfast.wav",
+	Hatch = "rbxasset://sounds/unsheath.wav",
+	Reveal = "rbxasset://sounds/electronicpingshort.wav",
+	Eruption = "rbxasset://sounds/Rocket whoosh.wav",
+	Descend = "rbxasset://sounds/Rocket shot.wav",
+	Mine = "rbxasset://sounds/swordslash.wav",
+}
+
+Config.Music = {
+	{ id = 0, volume = 0.35 }, -- calm exploring track
+	{ id = 0, volume = 0.35 },
+	{ id = 0, volume = 0.35 },
+}
+Config.EruptionMusic = { id = 0, volume = 0.5 } -- plays during eruptions
+
 ---------------------------------------------------------------- Creator Store models (optional)
 -- Paste free Creator Store model IDs here (Toolbox > right click > Copy Asset ID)
 -- and turn on Game Settings > Security > "Allow Loading Third Party Assets".
 -- Scripts inside loaded models never run, so they are safe. id 0 = skipped.
 -- angle/radius place the model around the volcano; scale resizes it.
 Config.LibraryModels = {
-	{ id = 0, angle = 90, radius = 120, scale = 1 },
-	{ id = 0, angle = 210, radius = 120, scale = 1 },
-	{ id = 0, angle = 330, radius = 120, scale = 1 },
+	{ id = 0, angle = 30, radius = 255, scale = 1 },
+	{ id = 0, angle = 150, radius = 255, scale = 1 },
+	{ id = 0, angle = 270, radius = 255, scale = 1 },
 }
 
 return Config

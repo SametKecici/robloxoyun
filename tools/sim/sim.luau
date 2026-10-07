@@ -297,6 +297,9 @@ customMethods.Clone = function(p)
 	return wrap(c)
 end
 customMethods.TakeDamage = function() end
+for _, n in { "FillBall", "FillBlock", "FillCylinder", "FillWedge", "SetMaterialColor", "PlayLocalSound", "SetCoreGuiEnabled" } do
+	customMethods[n] = function() end
+end
 customMethods.Play = function() end
 customMethods.Stop = function() end
 customMethods.Emit = function() end
@@ -462,6 +465,14 @@ local function makeEnv(scr, isClient)
 	end
 	env.Instance = Instance
 	env.TweenInfo = { new = function() return {} end }
+	env.Random = { new = function(seed)
+		local x = seed or 1
+		local function nxt() x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648 end
+		return {
+			NextNumber = function(_, a, b) a = a or 0; b = b or 1; return a + (b - a) * nxt() end,
+			NextInteger = function(_, a, b) return math.floor(a + (b - a + 1) * nxt()) end,
+		}
+	end }
 	env.game = gameProxy
 	env.workspace = workspace
 	env.script = scr

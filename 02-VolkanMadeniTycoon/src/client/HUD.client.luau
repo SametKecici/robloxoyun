@@ -248,7 +248,7 @@ local helpScroll = make("ScrollingFrame", {
 }, helpContent)
 make("UIListLayout", { Padding = UDim.new(0, 10) }, helpScroll)
 local HELP = {
-	{ "🏗️", "Build your mine", "Walk onto the glowing buttons to build. Green means you can afford it, red means you need more cash." },
+	{ "🏗️", "Build your mine", "Open the Build menu on the right side of the screen and press Buy. A green button means you can afford it." },
 	{ "🔥", "Ore and the furnace", "Drills drop ore onto your conveyors. Upgraders make ore worth more. The furnace sells it and the money goes into your vault." },
 	{ "💰", "Collect your cash", "Step on the green pad next to the vault to collect your money." },
 	{ "⛏️", "Mine lava rocks", "Click the glowing rocks on your plot. They drop cash and sometimes gems. The Blacksmith sells stronger pickaxes." },

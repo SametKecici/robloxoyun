@@ -8,7 +8,6 @@ local Workspace = game:GetService("Workspace")
 
 local player = Players.LocalPlayer
 local Shared = ReplicatedStorage:WaitForChild("VolcanoShared")
-local Config = require(Shared:WaitForChild("Config"))
 local Kit = require(script.Parent:WaitForChild("Kit"))
 local remotes = ReplicatedStorage:WaitForChild("VolcanoRemotes")
 
@@ -48,26 +47,8 @@ end
 local function findTarget(): BasePart?
 	local target = player:GetAttribute("QuestTarget")
 	local plot = myPlot()
-	if target == "button" and plot then
-		local buttons = plot:FindFirstChild("Buttons")
-		if not buttons then
-			return nil
-		end
-		local item = player:GetAttribute("QuestItem")
-		if item and item ~= "" then
-			local b = buttons:FindFirstChild("Button_" .. item)
-			if b then
-				return b:FindFirstChild("Pad")
-			end
-		end
-		local best, bestPrice = nil, math.huge
-		for _, b in buttons:GetChildren() do
-			local def = Config.ItemsById[string.sub(b.Name, 8)]
-			if def and def.price < bestPrice then
-				best, bestPrice = b:FindFirstChild("Pad"), def.price
-			end
-		end
-		return best
+	if target == "button" then
+		return nil -- the Build menu highlights the card instead
 	elseif target == "pad" and plot then
 		return plot:FindFirstChild("CollectPad", true)
 	elseif target == "rock" and plot then
@@ -197,16 +178,23 @@ end)
 ---------------------------------------------------------------- intro cinematic
 
 local STORY = {
-	{ "Long ago, Mount Ember fell into a deep sleep...", CFrame.lookAt(Vector3.new(260, 160, 260), Vector3.new(0, 60, 0)), CFrame.lookAt(Vector3.new(-260, 140, 260), Vector3.new(0, 60, 0)) },
-	{ "Today, the volcano has woken up. Its lava forges priceless gems!", CFrame.lookAt(Vector3.new(60, 150, 60), Vector3.new(0, 110, 0)), CFrame.lookAt(Vector3.new(-60, 140, 70), Vector3.new(0, 110, 0)) },
-	{ "Build your mine, collect ore and survive the eruptions.", CFrame.lookAt(Vector3.new(0, 60, 260), Vector3.new(0, 10, 160)), CFrame.lookAt(Vector3.new(80, 50, 240), Vector3.new(0, 10, 170)) },
-	{ "Hatch fire pets, descend deeper and become the Volcano King!", CFrame.lookAt(Vector3.new(-120, 40, 40), Vector3.new(-50, 15, 90)), CFrame.lookAt(Vector3.new(-90, 30, 140), Vector3.new(-50, 10, 90)) },
+	{ "Long ago, Mount Ember fell into a deep sleep...", CFrame.lookAt(Vector3.new(420, 140, 420), Vector3.new(0, 80, 0)), CFrame.lookAt(Vector3.new(-420, 150, 420), Vector3.new(0, 80, 0)) },
+	{ "Today, the volcano has woken up. Its lava forges priceless gems!", CFrame.lookAt(Vector3.new(70, 185, 70), Vector3.new(0, 140, 0)), CFrame.lookAt(Vector3.new(-80, 175, 80), Vector3.new(0, 140, 0)) },
+	{ "Build your mine, collect ore and survive the eruptions.", CFrame.lookAt(Vector3.new(60, 70, 340), Vector3.new(0, 5, 235)), CFrame.lookAt(Vector3.new(-60, 55, 320), Vector3.new(0, 5, 235)) },
+	{ "Hatch fire pets, descend deeper and become the Volcano King!", CFrame.lookAt(Vector3.new(120, 30, 70), Vector3.new(70, 8, 121)), CFrame.lookAt(Vector3.new(40, 25, 175), Vector3.new(70, 8, 121)) },
 }
 
 local function playIntro()
 	introPlaying = true
 	local cam = Workspace.CurrentCamera
-	local screen = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 60 }, Kit.Gui)
+	-- hide every other UI during the story
+	Kit.Gui.Enabled = false
+	local StarterGui = game:GetService("StarterGui")
+	pcall(function()
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
+	end)
+	local introGui = make("ScreenGui", { Name = "Intro", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 10 }, player:WaitForChild("PlayerGui"))
+	local screen = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 60 }, introGui)
 	-- cinematic black bars
 	local topBar = make("Frame", { Size = UDim2.new(1, 0, 0.12, 0), BackgroundColor3 = rgb(0, 0, 0), BorderSizePixel = 0, ZIndex = 60 }, screen)
 	local bottomBar = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0.2, 0), BackgroundColor3 = rgb(0, 0, 0), BorderSizePixel = 0, ZIndex = 60 }, screen)
@@ -245,19 +233,26 @@ local function playIntro()
 	if hum then
 		cam.CameraSubject = hum
 	end
-	screen:Destroy()
+	introGui:Destroy()
+	Kit.Gui.Enabled = true
+	pcall(function()
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true)
+	end)
 	introPlaying = false
 	remotes.Request:FireServer("introDone")
 	Kit.toast("quest", "Follow the glowing arrow!", "Your first quest is waiting.")
 end
 
 task.spawn(function()
-	-- wait until the server has loaded our data
+	-- keep the HUD hidden until we know whether the story should play
+	Kit.Gui.Enabled = false
 	local started = os.clock()
 	while player:GetAttribute("IntroSeen") == nil and os.clock() - started < 20 do
 		task.wait(0.2)
 	end
-	if player:GetAttribute("IntroSeen") == false then
+	if player:GetAttribute("IntroSeen") ~= false then
+		Kit.Gui.Enabled = true
+	else
 		if not player.Character then
 			player.CharacterAdded:Wait()
 		end

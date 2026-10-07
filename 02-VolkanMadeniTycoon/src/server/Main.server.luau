@@ -356,45 +356,23 @@ local function isUnlocked(st, item): boolean
 	return not st.owned[item.id] and (item.requires == nil or st.owned[item.requires] == true)
 end
 
+-- The Build menu (client UI) lists every item in this attribute.
 local function refreshButtons(plot)
-	local st = plot.owner and states[plot.owner]
+	local player = plot.owner
+	local st = player and states[player]
+	if not (st and st.loaded) then
+		return
+	end
+	local list = {}
 	for _, item in Config.Items do
-		local b = plot.buttons[item.id]
-		local show = st ~= nil and st.loaded and isUnlocked(st, item)
-		b.model.Parent = if show then plot.buttonsFolder else nil
+		if isUnlocked(st, item) then
+			table.insert(list, item.id)
+		end
 	end
+	player:SetAttribute("Unlocked", table.concat(list, ","))
 end
 
-local tryBuy -- forward
-
-local function createButtons(plot)
-	for index, item in Config.Items do
-		local col, row = (index - 1) % 10, math.floor((index - 1) / 10)
-		local x, z = -38.25 + col * 8.5, 36 + row * 8
-		local model = Instance.new("Model")
-		model.Name = "Button_" .. item.id
-		local ctx = { cf = plot.cf, folder = model }
-		Blueprints.part(ctx, Vector3.new(5.6, 0.4, 5.6), Vector3.new(x, 0.2, z), Color3.fromRGB(30, 28, 32), Enum.Material.Metal)
-		local pad = Blueprints.part(ctx, Vector3.new(4.6, 0.35, 4.6), Vector3.new(x, 0.5, z), Color3.fromRGB(40, 230, 110), Enum.Material.Neon)
-		pad.Name = "Pad"
-		local bb = Blueprints.billboard(pad, UDim2.fromOffset(200, 110), Vector3.new(0, 4.6, 0), 55)
-		Blueprints.textLabel(bb, item.name, Color3.new(1, 1, 1), UDim2.fromScale(0, 0), UDim2.fromScale(1, 0.38))
-		local price = Blueprints.textLabel(bb, Format.money(item.price), Color3.fromRGB(90, 255, 140), UDim2.fromScale(0, 0.38), UDim2.fromScale(1, 0.32))
-		price.AutoLocalize = false
-		local hint = Blueprints.textLabel(bb, item.hint or "", Color3.fromRGB(255, 220, 170), UDim2.fromScale(0, 0.72), UDim2.fromScale(1, 0.28))
-		hint.Font = Enum.Font.GothamMedium
-		hint.TextWrapped = true
-		pad.Touched:Connect(function(hit)
-			local player = Players:GetPlayerFromCharacter(hit.Parent)
-			if player and player == plot.owner then
-				tryBuy(player, item)
-			end
-		end)
-		plot.buttons[item.id] = { model = model, pad = pad, price = price }
-	end
-end
-
-function tryBuy(player, item)
+local function tryBuy(player, item)
 	local st = states[player]
 	if not (st and st.loaded and isUnlocked(st, item)) then
 		return
@@ -527,7 +505,6 @@ local function clearPlot(plot)
 end
 
 for _, plot in plots do
-	createButtons(plot)
 	createRocks(plot)
 	plot.refs.collectPad.Touched:Connect(function(hit)
 		local player = Players:GetPlayerFromCharacter(hit.Parent)
@@ -634,13 +611,6 @@ task.spawn(function()
 				float(player, plot.refs.furnaceMouth.Position + Vector3.new(0, 6, 0), "+" .. Format.money(plot.sold), Color3.fromRGB(255, 200, 80))
 				plot.sold = 0
 			end
-			for id, b in plot.buttons do
-				if b.model.Parent then
-					local ok = st.cash >= Config.ItemsById[id].price
-					b.pad.Color = if ok then Color3.fromRGB(40, 230, 110) else Color3.fromRGB(230, 60, 60)
-					b.price.TextColor3 = if ok then Color3.fromRGB(90, 255, 140) else Color3.fromRGB(255, 120, 120)
-				end
-			end
 			refreshStats(player)
 		end
 	end
@@ -709,7 +679,7 @@ local function bombTarget(): Vector3
 		local plot = owned[math.random(#owned)]
 		return (plot.cf * CFrame.new(math.random(-44, 44), 0, math.random(-5, 46))).Position
 	end
-	return World.polar(math.random(0, 359), math.random(90, 125), 0)
+	return World.polar(math.random(0, 359), math.random(Config.HubRadius - 15, Config.HubRadius + 25), 0)
 end
 
 local function dropBomb()
@@ -1147,7 +1117,6 @@ Players.PlayerRemoving:Connect(function(player)
 		plot.refs.ownerName.Text = ""
 		plot.refs.ownerStatus.Text = "Free Mine"
 		Blueprints.applyDepth(plot.model, plot.refs.ground, Config.Depths[1])
-		refreshButtons(plot)
 	end
 	states[player] = nil
 end)
@@ -1291,6 +1260,13 @@ end
 function actions.introDone(player, st)
 	st.introSeen = true
 	player:SetAttribute("IntroSeen", true)
+end
+
+function actions.buy(player, _st, itemId)
+	local item = Config.ItemsById[itemId]
+	if item then
+		tryBuy(player, item)
+	end
 end
 
 function actions.hatch(player, _st, eggId)
